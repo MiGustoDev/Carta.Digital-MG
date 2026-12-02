@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastProvider } from './hooks/useToast';
 import Layout from './components/layout/Layout';
 import Home from './pages/Home';
+import Cafe from './pages/Cafe';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
 
@@ -20,6 +21,9 @@ function App() {
               </Layout>
             }
           />
+
+          {/* Standalone Café menu (e.g. /cartadigital/cafe) */}
+          <Route path="/cafe" element={<Cafe />} />
 
           {/* Login */}
           <Route path="/login" element={<Login />} />

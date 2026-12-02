@@ -395,7 +395,7 @@ export const createPromotion = async (data, imageFile, onProgress) => {
     let imageStoragePath = '';
 
     if (imageFile) {
-      const uploadResult = await uploadImage(imageFile, onProgress);
+      const uploadResult = await uploadImage(imageFile, onProgress, data.title);
       if (uploadResult.error) return { promotion: null, error: uploadResult.error };
       imageUrl = uploadResult.url;
       imageStoragePath = uploadResult.path;
@@ -475,7 +475,7 @@ export const updatePromotion = async (id, data, imageFile, onProgress) => {
       if (existing.imageStoragePath) {
         await deleteImageFromStorage(existing.imageStoragePath);
       }
-      const uploadResult = await uploadImage(imageFile, onProgress);
+      const uploadResult = await uploadImage(imageFile, onProgress, data.title);
       if (uploadResult.error) return { error: uploadResult.error };
       imageUrl = uploadResult.url;
       imageStoragePath = uploadResult.path;
@@ -615,56 +615,48 @@ const compressImage = (file, maxWidth = 900, maxHeight = 1200, quality = 0.78) =
   });
 };
 
-export const uploadImage = async (file, onProgress) => {
-  if (!isSupabaseConfigured) {
-    return { url: null, path: null, error: 'Supabase no está configurado.' };
-  }
-
-  // Comprimir y convertir a WebP antes de subir
+export const uploadImage = async (file, onProgress, title = '') => {
+  // Comprimir y convertir a WebP automáticamente antes de subir
   const compressedFile = await compressImage(file);
-  const ext = compressedFile.type === 'image/webp' ? 'webp' : 'jpg';
+  const ext = compressedFile.type === 'image/webp' ? 'webp' : (compressedFile.type.split('/')[1] || 'jpg');
   console.log(`Original: ${(file.size / 1024 / 1024).toFixed(2)}MB, Comprimido: ${(compressedFile.size / 1024).toFixed(2)}KB (${ext.toUpperCase()})`);
 
   return new Promise((resolve) => {
-    // Generar nombre de archivo único
-    const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 15)}.${ext}`;
-    const filePath = `${fileName}`;
-
-    // Simular barra de progreso para mejor respuesta visual en la interfaz
     let progress = 0;
     const progressInterval = setInterval(() => {
-      progress += Math.round(Math.random() * 15) + 5;
+      progress += Math.round(Math.random() * 15) + 10;
       if (progress >= 90) {
         progress = 90;
         clearInterval(progressInterval);
       }
       onProgress?.(progress);
-    }, 100);
+    }, 80);
 
-    supabase.storage
-      .from('promotions')
-      .upload(filePath, compressedFile, {
-        cacheControl: '31536000', // 1 año de caché (el nombre del archivo es único, evita re-descargas)
-        contentType: compressedFile.type,
-        upsert: false,
-      })
-      .then(({ data, error }) => {
+    const formData = new FormData();
+    formData.append('image', compressedFile);
+    if (title) {
+      formData.append('title', title);
+    }
+
+    fetch('https://migusto.com.ar/1A_assets/upload.php', {
+      method: 'POST',
+      body: formData,
+    })
+      .then((res) => res.json())
+      .then((data) => {
         clearInterval(progressInterval);
-        if (error) {
-          console.error('Upload error:', error);
-          resolve({ url: null, path: null, error: 'Error al subir la imagen.' });
-        } else {
+        if (data.success) {
           onProgress?.(100);
-          const { data: { publicUrl } } = supabase.storage
-              .from('promotions')
-              .getPublicUrl(filePath);
-          resolve({ url: publicUrl, path: filePath, error: null });
+          resolve({ url: data.url, path: '', error: null });
+        } else {
+          console.error('Ferozo upload error:', data.error);
+          resolve({ url: null, path: null, error: data.error || 'Error al subir la imagen a Ferozo.' });
         }
       })
       .catch((err) => {
         clearInterval(progressInterval);
-        console.error('Upload exception:', err);
-        resolve({ url: null, path: null, error: 'Error al subir la imagen.' });
+        console.error('Ferozo upload exception:', err);
+        resolve({ url: null, path: null, error: 'Error de conexión al subir la imagen.' });
       });
   });
 };

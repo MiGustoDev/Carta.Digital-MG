@@ -1,16 +1,18 @@
 // src/pages/Home.jsx
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Flame, BookOpen } from 'lucide-react';
 import { useFeedPromotions } from '../hooks/usePromotions';
 import FeedList from '../components/feed/FeedList';
 import Revista from '../components/common/Revista';
 import { sucursales } from '../data/sucursalesData';
+import menuCafeImg from '../assets/menu-cafe.jpeg';
 
 const Home = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const sucursalName = searchParams.get('sucursal') || '';
   const viewMode = searchParams.get('view') || 'promotions';
+  const [cartaMode, setCartaMode] = useState('principal');
 
   const {
     promotions,
@@ -141,22 +143,74 @@ const Home = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background mt-0 pt-0 pb-6 sm:py-6">
-      <div key={viewMode} className="animate-view-fade-in">
-        {viewMode === 'interactive' ? (
-          <Revista promotions={promotions} loading={loading} />
-        ) : (
-          <FeedList
-            promotions={promotions}
-            loading={loading}
-            loadingMore={loadingMore}
-            error={error}
-            hasMore={hasMore}
-            onRetry={retry}
-            onLoadMore={fetchMore}
+    <div className="min-h-screen bg-background mt-0 pt-3 pb-6 sm:py-6">
+      {/* Switch Principal / Café */}
+      <div className="flex justify-center px-4 mb-4 sm:mb-6">
+        <div
+          role="tablist"
+          aria-label="Seleccionar carta"
+          className="relative inline-grid grid-cols-2 items-center p-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md shadow-lg min-w-[240px]"
+        >
+          <div
+            aria-hidden="true"
+            className={`absolute top-1 left-1 w-[calc(50%-4px)] h-[calc(100%-8px)] rounded-full bg-primary shadow-md transition-transform duration-300 ease-out pointer-events-none ${
+              cartaMode === 'cafe' ? 'translate-x-full' : 'translate-x-0'
+            }`}
           />
-        )}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={cartaMode === 'principal'}
+            onClick={() => setCartaMode('principal')}
+            className={`relative z-10 px-5 py-2 text-sm font-bold tracking-wide rounded-full transition-colors duration-200 select-none ${
+              cartaMode === 'principal'
+                ? 'text-white'
+                : 'text-white/70 hover:text-white'
+            }`}
+          >
+            Principal
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={cartaMode === 'cafe'}
+            onClick={() => setCartaMode('cafe')}
+            className={`relative z-10 px-5 py-2 text-sm font-bold tracking-wide rounded-full transition-colors duration-200 select-none ${
+              cartaMode === 'cafe'
+                ? 'text-white'
+                : 'text-white/70 hover:text-white'
+            }`}
+          >
+            Café
+          </button>
+        </div>
       </div>
+
+      {cartaMode === 'cafe' ? (
+        <div className="max-w-4xl mx-auto px-4 pb-8 flex justify-center animate-view-fade-in">
+          <img
+            src={menuCafeImg}
+            alt="Carta de Café"
+            className="w-full max-w-3xl h-auto rounded-2xl shadow-2xl border border-white/10 object-contain"
+          />
+        </div>
+      ) : (
+        <div key={viewMode} className="animate-view-fade-in">
+          {viewMode === 'interactive' ? (
+            <Revista promotions={promotions} loading={loading} />
+          ) : (
+            <FeedList
+              promotions={promotions}
+              loading={loading}
+              loadingMore={loadingMore}
+              error={error}
+              hasMore={hasMore}
+              onRetry={retry}
+              onLoadMore={fetchMore}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -1,5 +1,4 @@
-// src/components/common/Revista.jsx
-import { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, forwardRef } from 'react';
 import HTMLFlipBook from 'react-pageflip';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { EffectFlip } from 'swiper/modules';
@@ -11,6 +10,20 @@ import 'react-medium-image-zoom/dist/styles.css';
 import { getFormattedImageUrl } from '../../utils/helpers';
 import tapaImg from '../../assets/tapa1.jpg';
 
+const Page = forwardRef(({ number, src }, ref) => {
+  return (
+    <div className="revista-pagina" ref={ref}>
+      <img
+        src={src}
+        alt={number === 0 ? 'Portada de la revista' : `Página ${number}`}
+        className="revista-img"
+      />
+    </div>
+  );
+});
+
+Page.displayName = 'Page';
+
 const Revista = ({ promotions = [], loading = false }) => {
   const [paginaActual, setPaginaActual] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
@@ -19,14 +32,7 @@ const Revista = ({ promotions = [], loading = false }) => {
   const flipBook = useRef(null);
   const swiperRef = useRef(null);
 
-  // Ocultar la barra de scroll vertical del cuerpo mientras la vista Revista esté montada
-  useEffect(() => {
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, []);
+
 
   // Tapa por defecto (importada directamente como asset para evitar 404 en servidor)
   const tapaUrl = tapaImg;
@@ -159,13 +165,7 @@ const Revista = ({ promotions = [], loading = false }) => {
                 startZIndex={0}
               >
                 {pages.map((src, i) => (
-                  <div className="revista-pagina" key={i}>
-                    <img
-                      src={src}
-                      alt={i === 0 ? 'Portada de la revista' : `Página ${i}`}
-                      className="revista-img"
-                    />
-                  </div>
+                  <Page key={i} number={i} src={src} />
                 ))}
               </HTMLFlipBook>
             </div>

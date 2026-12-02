@@ -13,7 +13,8 @@ const ImageUploader = ({
   className = '',
 }) => {
   const initialUrl = imageUrl || currentImageUrl || '';
-  const [activeTab, setActiveTab] = useState(initialUrl && !initialUrl.startsWith('data:') ? 'url' : 'url');
+  // Por defecto se selecciona 'file' para subida directa al servidor
+  const [activeTab, setActiveTab] = useState(initialUrl && !initialUrl.startsWith('data:') ? 'file' : 'file');
   const [urlInput, setUrlInput] = useState(initialUrl);
   const [urlImageError, setUrlImageError] = useState(false);
 
@@ -114,18 +115,6 @@ const ImageUploader = ({
       <div className="flex bg-background-secondary p-1 rounded-lg gap-1 border border-gray-200/60">
         <button
           type="button"
-          onClick={() => handleTabSwitch('url')}
-          className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 text-xs font-semibold rounded-md transition-all ${
-            activeTab === 'url'
-              ? 'bg-white text-primary shadow-sm'
-              : 'text-text-secondary hover:text-text'
-          }`}
-        >
-          <Link size={14} />
-          URL (Postimages)
-        </button>
-        <button
-          type="button"
           onClick={() => handleTabSwitch('file')}
           className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 text-xs font-semibold rounded-md transition-all ${
             activeTab === 'file'
@@ -134,87 +123,23 @@ const ImageUploader = ({
           }`}
         >
           <Upload size={14} />
-          Subir archivo local
+          Subir imagen al servidor (Ferozo)
+        </button>
+        <button
+          type="button"
+          onClick={() => handleTabSwitch('url')}
+          className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 text-xs font-semibold rounded-md transition-all ${
+            activeTab === 'url'
+              ? 'bg-white text-primary shadow-sm'
+              : 'text-text-secondary hover:text-text'
+          }`}
+        >
+          <Link size={14} />
+          Enlace externo URL
         </button>
       </div>
 
-      {/* Modo URL (Postimages) */}
-      {activeTab === 'url' && (
-        <div className="space-y-3">
-          <div>
-            <div className="relative flex items-center">
-              <input
-                type="url"
-                value={urlInput}
-                onChange={handleUrlInputChange}
-                placeholder="Ej: https://i.postimg.cc/xyz123/promocion.jpg"
-                className={`input-field pr-10 ${urlImageError ? 'error' : ''}`}
-              />
-              {urlInput && (
-                <button
-                  type="button"
-                  onClick={handleClearUrl}
-                  className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors"
-                  title="Limpiar URL"
-                >
-                  <X size={16} />
-                </button>
-              )}
-            </div>
-            <div className="flex items-center justify-between mt-1.5 text-xs text-text-secondary">
-              <span className="flex items-center gap-1">
-                <ExternalLink size={12} />
-                Pegá el <strong>Enlace directo</strong> desde Postimages o la web.
-              </span>
-              <a
-                href="https://postimages.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary font-medium hover:underline flex items-center gap-1"
-              >
-                Abrir Postimages
-              </a>
-            </div>
-            {urlInput.includes('postimg.cc') && !urlInput.includes('i.postimg.cc') && (
-              <div className="mt-2 p-2.5 rounded-btn bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-start gap-2">
-                <AlertCircle size={16} className="shrink-0 mt-0.5 text-amber-600" />
-                <div>
-                  <strong>Atención con el enlace:</strong> Copiaste el enlace de la página de Postimages. Copiá el <strong>Enlace directo</strong> (el que empieza con <code>https://i.postimg.cc/...</code> y termina en <code>.jpg</code> o <code>.png</code>).
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Vista previa de URL */}
-          {urlInput.trim() && (
-            <div className="relative rounded-card overflow-hidden border border-gray-200 bg-black/5">
-              {!urlImageError ? (
-                <div className="relative group">
-                  <img
-                    src={urlInput}
-                    alt="Vista previa de la URL"
-                    className="w-full aspect-video object-cover transition-opacity duration-200"
-                    onError={() => setUrlImageError(true)}
-                  />
-                  <div className="absolute top-2 left-2 bg-black/60 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full backdrop-blur-sm">
-                    Vista previa de la URL
-                  </div>
-                </div>
-              ) : (
-                <div className="p-6 flex flex-col items-center justify-center text-center text-error bg-red-50/50">
-                  <AlertCircle size={28} className="mb-2" />
-                  <p className="text-sm font-semibold">No se pudo cargar la imagen desde esta URL</p>
-                  <p className="text-xs text-text-secondary mt-1">
-                    Asegurate de copiar el enlace directo (ej: <code>https://i.postimg.cc/...</code>)
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Modo Archivo Local */}
+      {/* Modo Archivo Local (Subida directa a Ferozo) */}
       {activeTab === 'file' && (
         <div>
           {filePreview ? (
@@ -234,7 +159,7 @@ const ImageUploader = ({
                     />
                   </div>
                   <span className="text-white text-sm font-semibold">
-                    Subiendo... {uploadProgress}%
+                    Subiendo a Ferozo... {uploadProgress}%
                   </span>
                 </div>
               )}
@@ -276,10 +201,10 @@ const ImageUploader = ({
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-text">
-                    {dragging ? 'Soltá la imagen' : 'Arrastrá una imagen o hacé clic'}
+                    {dragging ? 'Soltá la imagen' : 'Arrastrá la imagen de la promo o hacé clic'}
                   </p>
                   <p className="text-xs text-text-secondary mt-1">
-                    JPG, PNG o WebP · máx. 5MB
+                    JPG, PNG o WebP · Se comprimirá y guardará en Ferozo automáticamente
                   </p>
                 </div>
               </div>
@@ -300,6 +225,63 @@ const ImageUploader = ({
             onChange={handleFileChange}
             className="hidden"
           />
+        </div>
+      )}
+
+      {/* Modo URL (Opción Secundaria) */}
+      {activeTab === 'url' && (
+        <div className="space-y-3">
+          <div>
+            <div className="relative flex items-center">
+              <input
+                type="url"
+                value={urlInput}
+                onChange={handleUrlInputChange}
+                placeholder="Ej: https://migusto.com.ar/1A_assets/Carta.Digital/promo.webp"
+                className={`input-field pr-10 ${urlImageError ? 'error' : ''}`}
+              />
+              {urlInput && (
+                <button
+                  type="button"
+                  onClick={handleClearUrl}
+                  className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors"
+                  title="Limpiar URL"
+                >
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+            <div className="flex items-center justify-between mt-1.5 text-xs text-text-secondary">
+              <span className="flex items-center gap-1">
+                <ExternalLink size={12} />
+                Pegá una URL de imagen pública directa.
+              </span>
+            </div>
+          </div>
+
+          {/* Vista previa de URL */}
+          {urlInput.trim() && (
+            <div className="relative rounded-card overflow-hidden border border-gray-200 bg-black/5">
+              {!urlImageError ? (
+                <div className="relative group">
+                  <img
+                    src={urlInput}
+                    alt="Vista previa de la URL"
+                    className="w-full aspect-video object-cover transition-opacity duration-200"
+                    onError={() => setUrlImageError(true)}
+                  />
+                  <div className="absolute top-2 left-2 bg-black/60 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full backdrop-blur-sm">
+                    Vista previa de la URL
+                  </div>
+                </div>
+              ) : (
+                <div className="p-6 flex flex-col items-center justify-center text-center text-error bg-red-50/50">
+                  <AlertCircle size={28} className="mb-2" />
+                  <p className="text-sm font-semibold">No se pudo cargar la imagen desde esta URL</p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

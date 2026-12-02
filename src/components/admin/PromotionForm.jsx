@@ -97,7 +97,7 @@ const PromotionForm = ({ initialData, onSubmit, onCancel, onRequestClose, isSubm
           />
           {imageRequired && (
             <p className="text-error text-sm mt-1.5 flex items-center gap-1">
-              Debe ingresar una URL de imagen (Postimages) o subir un archivo.
+              Debe seleccionar una imagen para subir al servidor o ingresar una URL.
             </p>
           )}
         </div>
