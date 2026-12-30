@@ -63,7 +63,9 @@ const Home = () => {
             {/* Google Map Embed */}
             <div className="w-full h-64 sm:h-80 rounded-card overflow-hidden border border-slate-800 shadow-lg">
               <iframe
-                src={sucursal.mapaEmbedUrl}
+                src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                  `${sucursal.direccion}, ${sucursal.localidad}, ${sucursal.provincia}, Argentina`
+                )}&t=&z=16&ie=UTF8&iwloc=&output=embed`}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
