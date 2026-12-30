@@ -356,12 +356,11 @@ export const createPromotion = async (data, imageFile, onProgress) => {
       let imageUrl = data.imageUrl || '';
       
       if (imageFile) {
-        const compressed = await compressImage(imageFile);
         imageUrl = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onloadend = () => resolve(reader.result);
           reader.onerror = reject;
-          reader.readAsDataURL(compressed);
+          reader.readAsDataURL(imageFile);
         });
       }
       
@@ -437,12 +436,11 @@ export const updatePromotion = async (id, data, imageFile, onProgress) => {
       
       let imageUrl = data.imageUrl || promotions[index].imageUrl;
       if (imageFile) {
-        const compressed = await compressImage(imageFile);
         imageUrl = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onloadend = () => resolve(reader.result);
           reader.onerror = reject;
-          reader.readAsDataURL(compressed);
+          reader.readAsDataURL(imageFile);
         });
       }
       
@@ -616,10 +614,7 @@ const compressImage = (file, maxWidth = 900, maxHeight = 1200, quality = 0.78) =
 };
 
 export const uploadImage = async (file, onProgress, title = '') => {
-  // Comprimir y convertir a WebP automáticamente antes de subir
-  const compressedFile = await compressImage(file);
-  const ext = compressedFile.type === 'image/webp' ? 'webp' : (compressedFile.type.split('/')[1] || 'jpg');
-  console.log(`Original: ${(file.size / 1024 / 1024).toFixed(2)}MB, Comprimido: ${(compressedFile.size / 1024).toFixed(2)}KB (${ext.toUpperCase()})`);
+  console.log(`Subiendo imagen original: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)}MB)`);
 
   return new Promise((resolve) => {
     let progress = 0;
@@ -633,7 +628,7 @@ export const uploadImage = async (file, onProgress, title = '') => {
     }, 80);
 
     const formData = new FormData();
-    formData.append('image', compressedFile);
+    formData.append('image', file);
     if (title) {
       formData.append('title', title);
     }

@@ -204,7 +204,7 @@ const ImageUploader = ({
                     {dragging ? 'Soltá la imagen' : 'Arrastrá la imagen de la promo o hacé clic'}
                   </p>
                   <p className="text-xs text-text-secondary mt-1">
-                    JPG, PNG o WebP · Se comprimirá y guardará en Ferozo automáticamente
+                    JPG, PNG o WebP · Se guardará en Ferozo en calidad original
                   </p>
                 </div>
               </div>

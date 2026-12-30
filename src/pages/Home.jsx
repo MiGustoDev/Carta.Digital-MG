@@ -144,8 +144,8 @@ const Home = () => {
 
   return (
     <div className="min-h-screen bg-background mt-0 pt-3 pb-6 sm:py-6">
-      {/* Switch Principal / Café */}
-      <div className="flex justify-center px-4 mb-4 sm:mb-6">
+      {/* Switch Principal / Café (oculto temporalmente) */}
+      <div className="hidden justify-center px-4 mb-4 sm:mb-6">
         <div
           role="tablist"
           aria-label="Seleccionar carta"
